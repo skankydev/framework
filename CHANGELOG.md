@@ -8,6 +8,24 @@ version (`0.1` → `0.2`) may contain breaking changes: they're listed under **U
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-13
+
+### Changed
+
+- A 404 in production is no longer logged (mostly bots probing URLs): listen to `PageNotFound`
+  to trace them if needed.
+
+### Fixed
+
+- Form fields now accept `rules` as a pipe string (`'required|max_length:120'`), like the
+  `Validator` and the docs already did: it used to throw a `TypeError`.
+- `Response::send()` sends a full status line with its reason phrase (new
+  `Response::statusLine()`). Under CGI / FastCGI (Apache + mod_fcgid), `http_response_code()`
+  sent a bare `Status: 419` and Apache turned it into a 500: the CSRF rejection never reached
+  the client as a 419.
+- Error pages rendered by `ExceptionHandler` are sent with the exception's code as status when
+  it's an HTTP one (400-599, new `ExceptionHandler::httpStatus()`), 500 otherwise: they were
+  always a 500, a 404 included in debug mode. New `Response::statusLineFor()`.
 
 ## [0.3.2] - 2026-11-21
 
@@ -212,7 +230,8 @@ version (`0.1` → `0.2`) may contain breaking changes: they're listed under **U
 - The delete button of `part.table` pointed to the `edit` action.
 - `MasterCommand::getInfo()` used an undefined variable in its error message.
 
-[Unreleased]: https://github.com/skankydev/framework/compare/0.3.2...HEAD
+[Unreleased]: https://github.com/skankydev/framework/compare/0.3.3...HEAD
+[0.3.3]: https://github.com/skankydev/framework/compare/0.3.2...0.3.3
 [0.3.2]: https://github.com/skankydev/framework/compare/0.3.1...0.3.2
 [0.3.1]: https://github.com/skankydev/framework/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/skankydev/framework/compare/0.2.2...0.3.0

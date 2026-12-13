@@ -39,7 +39,7 @@ abstract class FormField {
 	
 	/**
 	 * @param string $name    HTML name attribute of the field
-	 * @param array  $options label, value, default, rules, attributes, labelAttributes, id, errors
+	 * @param array  $options label, value, default, rules (array or `'a|b:1'` string), attributes, labelAttributes, id, errors
 	 */
 	public function __construct(string $name, array $options = []) {
 
@@ -50,7 +50,8 @@ abstract class FormField {
 		$this->value = $options['value'] ?? $options['default'] ?? null;
 		$this->attributes = $options['attributes'] ?? [];
 		$this->labelAttr = $options['labelAttributes'] ?? [];
-		$this->rules = $options['rules'] ?? [];
+		$rules = $options['rules'] ?? [];
+		$this->rules = is_string($rules) ? array_values(array_filter(explode('|', $rules))) : $rules;
 		$this->id = $options['id'] ?? $this->toCap($name,'_');
 		$this->errors = $options['errors'] ?? [];
 	}

@@ -54,6 +54,12 @@ class FormFieldTest extends TestCase
         $this->assertEquals(['required', 'numeric'], $field->getRules());
     }
 
+    public function testGetRulesFromPipeString(): void {
+        $field = new TextField('title', ['rules' => 'required|max_length:120']);
+        $this->assertEquals(['required', 'max_length:120'], $field->getRules());
+        $this->assertTrue($field->isRequired());
+    }
+
     public function testNoErrorsByDefault(): void {
         $field = new TextField('username');
         $this->assertFalse($field->hasErrors());
