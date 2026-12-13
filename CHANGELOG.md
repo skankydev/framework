@@ -8,6 +8,13 @@ version (`0.1` → `0.2`) may contain breaking changes: they're listed under **U
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-13
+
+### Changed
+
+- A 404 in production is no longer logged (mostly bots probing URLs): listen to `PageNotFound`
+  to trace them if needed.
+
 ### Fixed
 
 - Form fields now accept `rules` as a pipe string (`'required|max_length:120'`), like the
@@ -223,7 +230,8 @@ version (`0.1` → `0.2`) may contain breaking changes: they're listed under **U
 - The delete button of `part.table` pointed to the `edit` action.
 - `MasterCommand::getInfo()` used an undefined variable in its error message.
 
-[Unreleased]: https://github.com/skankydev/framework/compare/0.3.2...HEAD
+[Unreleased]: https://github.com/skankydev/framework/compare/0.3.3...HEAD
+[0.3.3]: https://github.com/skankydev/framework/compare/0.3.2...0.3.3
 [0.3.2]: https://github.com/skankydev/framework/compare/0.3.1...0.3.2
 [0.3.1]: https://github.com/skankydev/framework/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/skankydev/framework/compare/0.2.2...0.3.0

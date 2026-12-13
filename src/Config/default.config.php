@@ -23,7 +23,7 @@ return [
 		'range' => 5,
 	],
 	'skankydev'  => [
-		'version'=>'0.3.2'
+		'version'=>'0.3.3'
 	],
 	'debug' => true,
 	// reverse proxies (exact IPs) allowed to give the client IP through X-Forwarded-For.
