@@ -242,4 +242,23 @@ class ResponseTest extends TestCase
         $this->expectExceptionCode(404);
         Response::file(sys_get_temp_dir() . DS . 'nope_' . bin2hex(random_bytes(4)));
     }
+
+    public function testStatusLineHasAReasonPhrase(): void {
+        unset($_SERVER['SERVER_PROTOCOL']);
+        $this->assertEquals('HTTP/1.1 419 Page Expired', (new Response())->status(419)->statusLine());
+    }
+
+    public function testStatusLineUsesTheRequestProtocol(): void {
+        $_SERVER['SERVER_PROTOCOL'] = 'HTTP/2.0';
+        try {
+            $this->assertEquals('HTTP/2.0 404 Not Found', (new Response())->status(404)->statusLine());
+        } finally {
+            unset($_SERVER['SERVER_PROTOCOL']);
+        }
+    }
+
+    public function testStatusLineOfAnUnknownCodeFallsBackToItsClass(): void {
+        unset($_SERVER['SERVER_PROTOCOL']);
+        $this->assertEquals('HTTP/1.1 418 Client Error', (new Response())->status(418)->statusLine());
+    }
 }

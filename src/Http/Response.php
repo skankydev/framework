@@ -29,6 +29,21 @@ class Response {
 		'text/javascript', 'application/javascript',
 	];
 
+	/**
+	 * Reason phrases sent in the status line (cf. statusLine()). Codes outside this list get
+	 * a generic phrase from their class.
+	 */
+	private const REASONS = [
+		200 => 'OK', 201 => 'Created', 202 => 'Accepted', 204 => 'No Content',
+		301 => 'Moved Permanently', 302 => 'Found', 303 => 'See Other', 304 => 'Not Modified',
+		307 => 'Temporary Redirect', 308 => 'Permanent Redirect',
+		400 => 'Bad Request', 401 => 'Unauthorized', 403 => 'Forbidden', 404 => 'Not Found',
+		405 => 'Method Not Allowed', 409 => 'Conflict', 410 => 'Gone', 413 => 'Content Too Large',
+		415 => 'Unsupported Media Type', 419 => 'Page Expired', 422 => 'Unprocessable Content',
+		429 => 'Too Many Requests',
+		500 => 'Internal Server Error', 502 => 'Bad Gateway', 503 => 'Service Unavailable',
+	];
+
 	protected array $headers = [];
 	protected string $body = '';
 	protected int $statusCode = 200;
@@ -91,6 +106,26 @@ class Response {
 		return $this;
 	}
 	
+	/**
+	 * The HTTP status line, reason phrase included (e.g. `HTTP/1.1 419 Page Expired`).
+	 */
+	public function statusLine(): string {
+		return self::statusLineFor($this->statusCode);
+	}
+
+	/**
+	 * The status line of any code, for code that sends its own status without a Response
+	 * (cf. ExceptionHandler). Sent with header(), never http_response_code() (cf. send()).
+	 */
+	public static function statusLineFor(int $code): string {
+		$protocol = $_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1';
+		$reason = self::REASONS[$code] ?? match (intdiv($code, 100)) {
+			1 => 'Informational', 2 => 'Success', 3 => 'Redirection', 4 => 'Client Error',
+			default => 'Server Error',
+		};
+		return "{$protocol} {$code} {$reason}";
+	}
+
 	/** Sets the view name to render. */
 	public function viewName(string $viewName): self {
 		$this->viewName = $viewName;
@@ -128,7 +163,9 @@ class Response {
 		}
 		
 		if (!headers_sent()) {
-			http_response_code($this->statusCode);
+			// A full status line, not http_response_code(): under CGI / FastCGI (mod_fcgid)
+			// PHP sends a bare `Status: 419` and Apache turns a code it doesn't know into a 500.
+			header($this->statusLine(), true, $this->statusCode);
 			
 			foreach ($this->headers as $name => $value) {
 				header("{$name}: {$value}");

@@ -39,6 +39,22 @@ class ExceptionHandlerTest extends TestCase
         }
     }
 
+    // ── httpStatus() ──────────────────────────────────────────────────────────
+
+    public function testHttpStatusUsesAnHttpCode(): void
+    {
+        $this->assertSame(404, ExceptionHandler::httpStatus(new \RuntimeException('x', 404)));
+        $this->assertSame(403, ExceptionHandler::httpStatus(new \RuntimeException('x', 403)));
+    }
+
+    public function testHttpStatusFallsBackTo500(): void
+    {
+        $this->assertSame(500, ExceptionHandler::httpStatus(new \RuntimeException('x')));
+        $this->assertSame(500, ExceptionHandler::httpStatus(new \RuntimeException('x', 601)));
+        $this->assertSame(500, ExceptionHandler::httpStatus(new \RuntimeException('x', 11000)));
+        $this->assertSame(500, ExceptionHandler::httpStatus(new \RuntimeException('x', 302)));
+    }
+
     // ── handle() debug mode ───────────────────────────────────────────────────
 
     public function testHandleDebugRendersStackTrace(): void
