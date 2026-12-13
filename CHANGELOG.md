@@ -8,6 +8,17 @@ version (`0.1` → `0.2`) may contain breaking changes: they're listed under **U
 
 ## [Unreleased]
 
+### Fixed
+
+- Form fields now accept `rules` as a pipe string (`'required|max_length:120'`), like the
+  `Validator` and the docs already did: it used to throw a `TypeError`.
+- `Response::send()` sends a full status line with its reason phrase (new
+  `Response::statusLine()`). Under CGI / FastCGI (Apache + mod_fcgid), `http_response_code()`
+  sent a bare `Status: 419` and Apache turned it into a 500: the CSRF rejection never reached
+  the client as a 419.
+- Error pages rendered by `ExceptionHandler` are sent with the exception's code as status when
+  it's an HTTP one (400-599, new `ExceptionHandler::httpStatus()`), 500 otherwise: they were
+  always a 500, a 404 included in debug mode. New `Response::statusLineFor()`.
 
 ## [0.3.2] - 2026-11-21
 

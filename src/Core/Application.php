@@ -73,7 +73,8 @@ class Application {
 				}
 				$this->exceptionHandler->handle($e);
 			} else {
-				$this->exceptionHandler->log($e);
+				// A real 404 in production is not an error (mostly bots probing URLs):
+				// not logged. Listen to PageNotFound to trace them if needed.
 				notFound([], $e)->send();
 			}
 		} catch (Exception $e) {

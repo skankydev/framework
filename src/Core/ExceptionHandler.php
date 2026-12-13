@@ -16,6 +16,7 @@ namespace SkankyDev\Core;
 use Exception;
 use SkankyDev\Config\Config;
 use SkankyDev\Http\Request;
+use SkankyDev\Http\Response;
 use SkankyDev\Utilities\Log;
 use Throwable;
 
@@ -194,13 +195,25 @@ class ExceptionHandler {
 	 * still work when the rest of the app is broken.
 	 */
 	protected function renderErrorPage(string $template, Throwable $exception): void {
-		http_response_code(500);
+		if (!headers_sent()) {
+			$status = self::httpStatus($exception);
+			header(Response::statusLineFor($status), true, $status);
+		}
 
 		$contentPath = Config::get('view.error') . DS . $template;
 		$layoutPath  = Config::get('view.error_layout');
 
 		$content = $this->renderTemplate($contentPath, ['exception' => $exception]);
 		echo $this->renderTemplate($layoutPath, ['content' => $content]);
+	}
+
+	/**
+	 * The HTTP status of an exception: its code when it is one (`new XException('…', 404)`),
+	 * otherwise 500. Codes outside 400-599 aren't statuses (0, Mongo's 11000, 601…).
+	 */
+	public static function httpStatus(Throwable $exception): int {
+		$code = $exception->getCode();
+		return is_int($code) && $code >= 400 && $code <= 599 ? $code : 500;
 	}
 
 	/**
